@@ -32,7 +32,7 @@ jobs:
           distribution: temurin
           cache: gradle
 
-      -       - name: Setup Android SDK
+      - name: Setup Android SDK
         uses: android-actions/setup-android@v3
         with:
           packages: ''
@@ -41,8 +41,6 @@ jobs:
         run: |
           yes | sdkmanager --licenses > /dev/null || true
           sdkmanager "platform-tools" "platforms;android-34" "build-tools;34.0.0"
-        
-    
 
       - name: Cache Gradle dependencies
         uses: actions/cache@v4
@@ -159,7 +157,7 @@ jobs:
             [ -z "$ABI" ] && continue
             OUT="/tmp/signed/${SAFE}_${VER}_${ABI}.apk"
             $ANDROID_HOME/build-tools/$BUILD_TOOLS/zipalign -v -p 4 "$APK" /tmp/aligned_${ABI}.apk
-            $ANDROID_HOME/build-tools/$BUILD_TOOLS/apksigner sign               --ks /tmp/release.keystore --ks-pass "pass:$KS_PASS"               --ks-key-alias "$KEY_ALIAS" --key-pass "pass:$KEY_PASS"               --out "$OUT" /tmp/aligned_${ABI}.apk
+            $ANDROID_HOME/build-tools/$BUILD_TOOLS/apksigner sign --ks /tmp/release.keystore --ks-pass "pass:$KS_PASS" --ks-key-alias "$KEY_ALIAS" --key-pass "pass:$KEY_PASS" --out "$OUT" /tmp/aligned_${ABI}.apk
             $ANDROID_HOME/build-tools/$BUILD_TOOLS/apksigner verify "$OUT"
             echo "Signed: $OUT"
             FOUND=1
@@ -171,18 +169,4 @@ jobs:
           ls -la /tmp/signed/
           echo "SIGNED_DIR=/tmp/signed" >> $GITHUB_ENV
           echo "APK_NAME=${SAFE}_${VER}" >> $GITHUB_ENV
-      - name: Upload arm64 APK
-        uses: actions/upload-artifact@v4
-        with:
-          name: ${{ env.APK_NAME }}_arm64-v8a
-          path: ${{ env.SIGNED_DIR }}/*arm64-v8a*.apk
-          if-no-files-found: warn
-          retention-days: 1
 
-      - name: Upload armeabi-v7a APK
-        uses: actions/upload-artifact@v4
-        with:
-          name: ${{ env.APK_NAME }}_armeabi-v7a
-          path: ${{ env.SIGNED_DIR }}/*armeabi-v7a*.apk
-          if-no-files-found: warn
-          retention-days: 1
